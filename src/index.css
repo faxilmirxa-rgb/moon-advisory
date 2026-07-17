@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  /* ===== MOON PHASES — the only place colors are defined ===== */
+  --color-new-moon:    #0a0a0b;
+  --color-eclipse:     #141417;
+  --color-umbra:       #2a2a2e;
+  --color-ash:         #6e6e73;
+  --color-lunar:       #b6b6bb;
+  --color-craterlight: #f4f3f0;
+  --color-full-moon:   #ffffff;
+  --color-signal:      #c8a24b;  /* amber — the "value" accent */
+  --color-signal-dim:  #8a6f34;  /* darker amber for text on light */
+  --color-signal:      #ffffff;  /* electric cyan — live data only */
+  --color-signal-dim:  #0e7490;  /* deeper cyan for text on light */
+
+  /* ===== TYPE — change family here, updates everywhere ===== */
+  --font-heading: "Rethink Sans Variable", "Rethink Sans", sans-serif;
+  --font-body:    "Poppins", sans-serif;
+
+  /* ===== MOTION ===== */
+  --ease-moon: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --radius-pill: 999px;
+}
+
+@layer base {
+  body {
+    background: var(--color-craterlight);
+    color: var(--color-new-moon);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 700; }
+  ::selection { background: var(--color-new-moon); color: var(--color-full-moon); }
+}
+
+/* film grain used by the Hero */
+@keyframes grain {
+  0%,100%{transform:translate(0,0)} 10%{transform:translate(-5%,-10%)}
+  30%{transform:translate(3%,-15%)} 50%{transform:translate(12%,9%)}
+  70%{transform:translate(9%,4%)} 90%{transform:translate(-1%,7%)}
+}
+@keyframes twinkle { 0%,100%{opacity:.15} 50%{opacity:.9} }
+@keyframes float-slow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }

@@ -17,7 +17,7 @@ import { NAV_LINKS, NAV_CTA } from "../../lib/nav-links";
 const EASE = [0.16, 1, 0.3, 1];
 const BRASS = "#C9A227";
 
-function OverlayLink({ to, label, index }) {
+function OverlayLink({ to, label, index, onNavigate }) {
   const { pathname } = useLocation();
   const reduce = useReducedMotion();
   const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
@@ -50,6 +50,7 @@ function OverlayLink({ to, label, index }) {
       >
         <Link
           to={to}
+          onClick={onNavigate}
           className="font-heading text-5xl font-bold leading-[1.05] tracking-tight text-full-moon md:text-7xl"
         >
           {label}
@@ -93,9 +94,9 @@ export function EclipseMenu({ open, onClose }) {
       {open && (
         <motion.div
           className="fixed inset-0 z-[90] bg-new-moon"
-          initial={{ opacity: 0, scale: reduce ? 1 : 1.02 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: reduce ? 1 : 1.01 }}
+          initial={{ opacity: 0, scale: reduce ? 1 : 1.02, pointerEvents: "none" }}
+          animate={{ opacity: 1, scale: 1, pointerEvents: "auto" }}
+          exit={{ opacity: 0, scale: reduce ? 1 : 1.01, pointerEvents: "none" }}
           transition={{ duration: reduce ? 0 : 0.55, ease: EASE }}
         >
           {/* faint survey grid */}
@@ -154,7 +155,7 @@ export function EclipseMenu({ open, onClose }) {
             exit="hidden"
           >
             {NAV_LINKS.map((l, i) => (
-              <OverlayLink key={l.to} to={l.to} label={l.label} index={i} />
+              <OverlayLink key={l.to} to={l.to} label={l.label} index={i} onNavigate={onClose} />
             ))}
 
             {/* CTA — distinct from destinations, holds the scarce brass */}

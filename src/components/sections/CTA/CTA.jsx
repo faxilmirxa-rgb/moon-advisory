@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Container } from "../../primitives/Container";
@@ -31,94 +31,6 @@ function CtaButton({ href, children }) {
   );
 }
 
-/* ═══════════ MAP CARD — permanent hover-like state ═══════════ */
-function MapCard() {
-  const cardRef = useRef(null);
-  
-  // Smartworks Balewadi, Pune coords
-  const lat = 18.5685;
-  const lng = 73.7728;
-  const mapUrl = `https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
-  const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-
-  return (
-    <div
-      ref={cardRef}
-      data-map
-      className="relative rounded-2xl overflow-hidden cursor-pointer"
-      onClick={() => window.open(directionsUrl, "_blank")}
-      style={{
-        borderTop: "1px solid rgba(255,255,255,0.15)",
-        borderLeft: "1px solid rgba(255,255,255,0.08)",
-        borderRight: "1px solid rgba(255,255,255,0.04)",
-        borderBottom: "1px solid rgba(0,0,0,0.3)",
-        boxShadow: [
-          "0 1px 0 0 rgba(255,255,255,0.05)",
-          "inset 0 1px 0 0 rgba(255,255,255,0.06)",
-          "inset 0 -1px 0 0 rgba(0,0,0,0.2)",
-          "0 12px 40px -12px rgba(0,0,0,0.5)",
-          "0 25px 70px -25px rgba(0,0,0,0.3)",
-        ].join(", "),
-      }}
-    >
-      {/* Golden + white overlay - permanently visible */}
-      <div
-        className="absolute inset-0 z-20 pointer-events-none"
-        style={{
-          background: `linear-gradient(135deg, rgba(${GOLD_RGB},0.25) 0%, rgba(255,255,255,0.12) 50%, rgba(${GOLD_RGB},0.15) 100%)`,
-          mixBlendMode: "overlay",
-        }}
-      />
-
-      {/* Map iframe - permanent hover-like state */}
-      <div className="relative w-full" style={{ height: "clamp(14rem, 28vw, 20rem)" }}>
-        <iframe
-          src={mapUrl}
-          className="absolute inset-0 w-full h-full border-0"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          title="Office location"
-          style={{
-            filter: "saturate(0.1) brightness(1.15) sepia(0.5) hue-rotate(10deg) contrast(1.1)",
-          }}
-        />
-      </div>
-
-      {/* Bottom info strip */}
-      <div
-        className="relative z-10 px-5 py-4 flex items-center justify-between gap-4"
-        style={{
-          background: "linear-gradient(180deg, rgba(10,10,10,0.85), rgba(10,10,10,0.95))",
-          borderTop: "1px solid rgba(255,255,255,0.06)",
-        }}
-      >
-        <div className="flex items-center gap-3 min-w-0">
-          <span
-            className="h-2 w-2 rounded-full shrink-0"
-            style={{
-              background: GOLD,
-              boxShadow: `0 0 8px 2px rgba(${GOLD_RGB},0.4)`,
-            }}
-          />
-          <span className="font-body text-xs text-lunar truncate">
-            Smartworks (43 EQ), Balewadi, Pune
-          </span>
-        </div>
-        <span
-          className="font-body text-[10px] uppercase tracking-widest shrink-0 px-2 py-1 rounded-full"
-          style={{
-            color: GOLD,
-            border: `1px solid rgba(${GOLD_RGB},0.25)`,
-            background: `rgba(${GOLD_RGB},0.08)`,
-          }}
-        >
-          Directions →
-        </span>
-      </div>
-    </div>
-  );
-}
-
 /* ═══════════════════════ MAIN ═══════════════════════ */
 export function CTA() {
   const root = useRef(null);
@@ -146,13 +58,9 @@ export function CTA() {
         { opacity: 0, y: 20, scale: 0.95 },
         { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(1.3)" }, 0.6);
 
-      tl.fromTo("[data-map]",
-        { opacity: 0, y: 40, scale: 0.96, filter: "blur(6px)" },
-        { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 1, ease: "power3.out" }, 0.7);
-
       tl.fromTo("[data-contact]",
         { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.9);
+        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 0.8);
     }, root);
 
     return () => ctx.revert();
@@ -193,67 +101,58 @@ export function CTA() {
       />
 
       <Container className="relative">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_0.85fr] gap-12 lg:gap-16 items-center">
-          {/* ── Left: copy + CTA ── */}
-          <div className="flex flex-col items-start">
-            <p
-              data-eyebrow
-              className="font-body text-xs uppercase tracking-[0.3em]"
-              style={{ color: GOLD, opacity: 0 }}
-            >
-              Start the Conversation
-            </p>
+        <div className="max-w-3xl mx-auto text-center">
+          {/* ── Content ── */}
+          <p
+            data-eyebrow
+            className="font-body text-xs uppercase tracking-[0.3em]"
+            style={{ color: GOLD, opacity: 0 }}
+          >
+            Start the Conversation
+          </p>
 
-            <h2
-              data-heading
-              className="font-heading text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight mt-8 leading-[1.0]"
-              style={{ opacity: 0 }}
-            >
-              Let's find the value
-              <br />
-              hiding in your
-              <br />
-              <span style={{ color: GOLD }}>next project.</span>
-            </h2>
+         <h2
+  data-heading
+  className="font-heading text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight mt-8 leading-[1.0]"
+  style={{ opacity: 0 }}
+>
+  Let's find the value hiding in your <span style={{ color: GOLD }}>next project.</span>
+</h2>
 
-            <p
-              data-body
-              className="font-body text-lg text-lunar mt-8 leading-relaxed max-w-lg"
-              style={{ opacity: 0 }}
-            >
-              Bring us your plans before you break ground. We'll show you where
-              the value leaks — and how to engineer it back in.
-            </p>
+          <p
+            data-body
+            className="font-body text-lg text-lunar mt-8 leading-relaxed max-w-2xl mx-auto"
+            style={{ opacity: 0 }}
+          >
+            Bring us your plans before you break ground. We'll show you where
+            the value leaks — and how to engineer it back in.
+          </p>
 
-            <div data-cta-btn className="mt-10" style={{ opacity: 0 }}>
-              <CtaButton href="/contact">Start the Conversation</CtaButton>
-            </div>
-
-            {/* Contact details */}
-            <div
-              data-contact
-              className="mt-12 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-8"
-              style={{ opacity: 0 }}
-            >
-              <a
-                href="tel:+918855825851"
-                className="group flex items-center gap-3 font-body text-sm text-lunar hover:text-full-moon transition-colors"
-              >
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: GOLD, boxShadow: `0 0 6px 1px rgba(${GOLD_RGB},0.4)` }}
-                />
-                +91 88558 25851
-              </a>
-              <span className="hidden sm:block h-4 w-px bg-full-moon/20" />
-              <span className="font-body text-sm text-lunar">
-                Smartworks (43 EQ), Balewadi, Pune
-              </span>
-            </div>
+          <div data-cta-btn className="mt-10" style={{ opacity: 0 }}>
+            <CtaButton href="/contact">Start the Conversation</CtaButton>
           </div>
 
-          {/* ── Right: Map card ── */}
-          <MapCard />
+          {/* Contact details */}
+          <div
+            data-contact
+            className="mt-12 flex flex-col sm:flex-row sm:items-center justify-center gap-4 sm:gap-8"
+            style={{ opacity: 0 }}
+          >
+            <a
+              href="tel:+918855825851"
+              className="group flex items-center gap-3 font-body text-sm text-lunar hover:text-full-moon transition-colors"
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: GOLD, boxShadow: `0 0 6px 1px rgba(${GOLD_RGB},0.4)` }}
+              />
+              +91 88558 25851
+            </a>
+            <span className="hidden sm:block h-4 w-px bg-full-moon/20" />
+            <span className="font-body text-sm text-lunar">
+              Smartworks (43 EQ), Balewadi, Pune
+            </span>
+          </div>
         </div>
       </Container>
     </section>

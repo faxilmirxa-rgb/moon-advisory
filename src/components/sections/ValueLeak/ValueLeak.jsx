@@ -13,8 +13,8 @@ const MOON = [
   "Impact",
 ];
 
-const GOLD = "#D4A843";
-const GOLD_RGB = "212,168,67";
+const GOLD = "#059669";
+const GOLD_RGB = "5,150,105";
 
 /* ═══════════ CINEMATIC BACKGROUND ═══════════ */
 function CinematicBackground() {
@@ -724,7 +724,7 @@ export function ValueLeak() {
                     The Moon flow
                   </span>
                   <span className="font-body text-[10px] uppercase tracking-widest px-3 py-1 rounded-full"
-                    style={{ background: GOLD, color: "#0a0a0a", fontWeight: 600 }}>
+                    style={{ background: GOLD, color: "#fcfcfc", fontWeight: 600 }}>
                     Unified
                   </span>
                 </div>
@@ -754,7 +754,7 @@ export function ValueLeak() {
         <div className="mt-24 flex flex-col items-center text-center">
           <p data-belief className="font-heading text-3xl md:text-5xl font-bold leading-tight max-w-3xl">
             Value is either engineered early
-            <br /><span className="text-lunar">or lost forever.</span>
+            <br />    <span style={{ color: "#c82f2f" }}>or lost forever.</span>
           </p>
         </div>
       </Container>

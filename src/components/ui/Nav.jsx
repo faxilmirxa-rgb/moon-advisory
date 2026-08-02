@@ -5,39 +5,56 @@ import { NAV_LINKS, NAV_CTA } from "../../lib/nav-links";
 import logo from "../../assets/logo.svg";
 
 /*
-  Moon Advisory — Navigation v5
+  Moon Advisory — Navigation v6
   ------------------------------
   Changes in this pass:
-  - Pill background no longer has a lighter/more-transparent "unscrolled"
-    state. It's always the same solid dark pill (previously only shown after
-    scrolling past 20px) — this fixes the washed-out gray look you were
-    getting on route change / before scrolling on light pages.
-  - Nav link text is now literally text-white (not the token text-full-moon,
-    which is an off-white and was reading duller than intended).
-  - CTA rebuilt again: kept the inset-gap/border style from before, added a
-    "mirror shine" — a soft diagonal light streak that sweeps across the
-    filled button shortly after the fill lands (delay-150), using
-    mix-blend-mode: overlay so it reads as a reflection rather than a flat
-    stripe.
-
-  Tokens still assumed: bg-new-moon (near-black), text-ash (secondary gray),
-  brass (#C9A227) as the single accent (active-link dot/underline + ambient
-  bloom only).
-  Fonts: font-heading = Rethink Sans, font-body = Poppins.
+  - Navbar stays visible till 3rd section then disappears smoothly
+  - On scroll up, it reappears
+  - Darker background with steel shine border effect
 */
 
 const EASE = [0.16, 1, 0.3, 1];
-const BRASS = "#C9A227";
+const BRASS = "#C8A97E";
 
-/* ---------- scroll direction + "near top" guard (still used to hide/reveal) ---------- */
+/* ---------- scroll direction + hide after 3rd section ---------- */
 function useScrollHide() {
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
   const ticking = useRef(false);
+  const [hasPassedThird, setHasPassedThird] = useState(false);
 
   useEffect(() => {
     const update = () => {
       const y = window.scrollY;
+      
+      // Find all sections with data-nav-theme
+      const sections = document.querySelectorAll("[data-nav-theme]");
+      let passedThirdSection = false;
+      
+      if (sections.length >= 12) {
+  const fifthSection = sections[11]; // 5th section (index 4)
+  const rect = fifthSection.getBoundingClientRect();
+  if (rect.bottom < 0) {
+    passedThirdSection = true;
+  }
+} else {
+        // If there aren't 3 sections, use a fallback (scroll past 1500px)
+        if (y > 3000) {
+          passedThirdSection = true;
+        }
+      }
+
+      setHasPassedThird(passedThirdSection);
+
+      // If we haven't passed the 3rd section, always show
+      if (!passedThirdSection) {
+        setHidden(false);
+        lastY.current = y;
+        ticking.current = false;
+        return;
+      }
+
+      // After passing 3rd section, use scroll direction
       if (y < 80) {
         setHidden(false);
       } else if (y > lastY.current + 8) {
@@ -48,24 +65,26 @@ function useScrollHide() {
       lastY.current = y;
       ticking.current = false;
     };
+
     const onScroll = () => {
       if (!ticking.current) {
         ticking.current = true;
         requestAnimationFrame(update);
       }
     };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+    
+    // Initial check after mount
+    setTimeout(update, 200);
+
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return { hidden };
 }
 
-/* ---------- adaptive light/dark theme based on what's behind the nav ----------
-   Tag any section in your pages like:
-     <section data-nav-theme="light" className="bg-full-moon">...</section>
-   Untagged sections, or data-nav-theme="dark", are treated as dark (the
-   default, solid pill you now always see). */
+/* ---------- adaptive light/dark theme ---------- */
 function useNavTheme() {
   const [theme, setTheme] = useState("dark");
 
@@ -118,7 +137,7 @@ function HamburgerIcon({ open, isLight }) {
   );
 }
 
-/* ---------- desktop link: pure white text, glow bloom + underline draw ---------- */
+/* ---------- desktop link ---------- */
 function DeskLink({ to, label, isLight }) {
   const { pathname } = useLocation();
   const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
@@ -135,7 +154,7 @@ function DeskLink({ to, label, isLight }) {
       />
       <span
         className={`relative z-10 font-body text-[13px] tracking-[0.04em] transition-colors duration-300 ${base}`}
-        style={active ? { color: BRASS, textShadow: "0 0 10px rgba(201,162,39,0.4)" } : undefined}
+        style={active ? { color: BRASS, textShadow: "0 0 10px rgba(200,169,126,0.4)" } : undefined}
       >
         {label}
       </span>
@@ -151,10 +170,10 @@ function DeskLink({ to, label, isLight }) {
   );
 }
 
-/* ---------- CTA pill: inset gap from border + fill + mirror shine sweep ---------- */
+/* ---------- CTA pill (Desktop - shows "Start the Conversation") ---------- */
 function BeginCta({ onClick, isLight }) {
   const to = NAV_CTA?.to ?? "/contact";
-  const label = NAV_CTA?.label ?? "Begin a Conversation";
+  const label = NAV_CTA?.label ?? "Start the Conversation";
 
   const borderClass = isLight ? "border-new-moon" : "border-white";
   const fillColor = isLight ? "#0A0A0B" : "#FFFFFF";
@@ -167,13 +186,11 @@ function BeginCta({ onClick, isLight }) {
       onClick={onClick}
       className={`group relative inline-flex items-center gap-2 rounded-full border-1 px-5 py-2 text-[13px] font-semibold tracking-[0.04em] ${borderClass}`}
     >
-      {/* inset fill — 3px gap ring against the border, holds at rest AND fully hovered */}
       <span
-  aria-hidden
-  className="absolute inset-[3px] -z-10 overflow-hidden rounded-full opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100"
-  style={{ backgroundColor: fillColor }}
->
-        {/* mirror shine: diagonal light streak crosses once the fill has landed */}
+        aria-hidden
+        className="absolute inset-[3px] -z-10 overflow-hidden rounded-full opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100"
+        style={{ backgroundColor: fillColor }}
+      >
         <span
           aria-hidden
           className="absolute inset-y-0 left-0 w-1/3 -translate-x-[250%] -skew-x-12 bg-gradient-to-r from-transparent via-white/80 to-transparent opacity-0 transition-all duration-700 delay-150 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-[250%] group-hover:opacity-100"
@@ -189,6 +206,44 @@ function BeginCta({ onClick, isLight }) {
         &rarr;
       </span>
     </Link>
+  );
+}
+
+/* ---------- Mobile Menu Link ---------- */
+function MobileMenuLink({ to, label, onClick, index, total }) {
+  const { pathname } = useLocation();
+  const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
+  const reduce = useReducedMotion();
+
+  return (
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        delay: reduce ? 0 : 0.2 + index * 0.07,
+        duration: reduce ? 0 : 0.5,
+        ease: EASE,
+      }}
+      className="flex flex-col items-center"
+    >
+      <Link
+        to={to}
+        onClick={onClick}
+        className="group relative inline-block"
+      >
+        <span
+          className="relative z-10 block font-heading text-5xl font-bold leading-[1.05] tracking-tight text-full-moon transition-colors duration-300 group-hover:text-white md:text-7xl"
+          style={active ? { color: BRASS } : undefined}
+        >
+          {label}
+        </span>
+      </Link>
+      
+      {/* Small line between items */}
+      {index < total - 1 && (
+        <div className="mt-4 w-8 h-px bg-full-moon/10" />
+      )}
+    </motion.div>
   );
 }
 
@@ -216,23 +271,48 @@ export function Nav() {
     <>
       <motion.header
         animate={{
-          y: hidden && !open ? -96 : 0,
+          y: hidden && !open ? -100 : 0,
           opacity: hidden && !open ? 0 : 1,
         }}
-        transition={
-          reduce ? { duration: 0 } : { type: "spring", stiffness: 210, damping: 28, mass: 0.9 }
-        }
+        transition={{
+          duration: 0.5,
+          ease: [0.22, 1, 0.36, 1],
+        }}
         className="fixed inset-x-0 top-4 z-[80] px-4 md:top-6 md:px-6"
       >
+        {/* Steel shine border effect - outer glow */}
+        <div className="absolute inset-0 rounded-full pointer-events-none" style={{
+          boxShadow: `0 0 30px 0 rgba(200,169,126,0.08), inset 0 0 30px 0 rgba(200,169,126,0.04)`,
+        }} />
+
         <div
           className={[
             "relative mx-auto flex w-full max-w-5xl items-center justify-between rounded-full border px-4 py-2.5 backdrop-blur-xl md:px-6 md:py-3",
-            // always the solid pill — no lighter "unscrolled" variant anymore
             isLight
-              ? "border-new-moon/15 bg-full-moon/90 shadow-[0_8px_40px_-14px_rgba(0,0,0,0.25)]"
-              : "border-white/15 bg-new-moon/85 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.7)]",
+              ? "border-new-moon/20 bg-full-moon/95 shadow-[0_8px_40px_-14px_rgba(0,0,0,0.25)]"
+              : "border-white/20 bg-new-moon/95 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.7)]",
           ].join(" ")}
+          style={{
+            // Steel shine border effect
+            boxShadow: isLight 
+              ? `0 8px 40px -14px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3), inset 0 -1px 0 rgba(0,0,0,0.05)`
+              : `0 8px 40px -12px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -1px 0 rgba(0,0,0,0.3)`,
+          }}
         >
+          {/* Steel shine overlay - subtle diagonal light streak */}
+          <div className="pointer-events-none absolute inset-0 rounded-full overflow-hidden opacity-40" style={{
+            background: `linear-gradient(135deg, 
+              rgba(255,255,255,${isLight ? '0.3' : '0.05'}) 0%, 
+              transparent 20%, 
+              transparent 40%, 
+              rgba(255,255,255,${isLight ? '0.15' : '0.03'}) 50%, 
+              transparent 60%, 
+              transparent 80%, 
+              rgba(255,255,255,${isLight ? '0.1' : '0.02'}) 100%
+            )`,
+          }} />
+
+          {/* Brass ambient glow */}
           <span
             aria-hidden
             className="pointer-events-none absolute left-8 top-1/2 h-10 w-24 -translate-y-1/2 rounded-full opacity-20 blur-2xl"
@@ -254,6 +334,7 @@ export function Nav() {
             ))}
           </nav>
 
+          {/* Desktop: Shows "Start the Conversation" */}
           <div className="relative z-10 hidden md:block">
             <BeginCta isLight={isLight} />
           </div>
@@ -270,15 +351,28 @@ export function Nav() {
         </div>
       </motion.header>
 
+      {/* ─── Mobile Menu ─── */}
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[70] bg-new-moon md:hidden"
+            className="fixed inset-0 z-[70] bg-new-moon/98 backdrop-blur-xl md:hidden"
             initial={{ clipPath: `circle(0% at ${origin})` }}
             animate={{ clipPath: `circle(150% at ${origin})` }}
             exit={{ clipPath: `circle(0% at ${origin})` }}
             transition={reduce ? { duration: 0 } : { duration: 0.65, ease: EASE }}
           >
+            {/* Steel shine overlay on mobile menu */}
+            <div className="pointer-events-none absolute inset-0 opacity-10" style={{
+              background: `linear-gradient(135deg, 
+                rgba(255,255,255,0.05) 0%, 
+                transparent 30%, 
+                transparent 50%, 
+                rgba(255,255,255,0.03) 60%, 
+                transparent 80%, 
+                rgba(255,255,255,0.01) 100%
+              )`,
+            }} />
+
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 opacity-[0.04]"
@@ -289,55 +383,56 @@ export function Nav() {
               }}
             />
 
-            <nav className="flex h-full flex-col items-start justify-center gap-6 px-8">
-              {NAV_LINKS.map((l, i) => (
-                <motion.div
-                  key={l.to}
-                  initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    delay: reduce ? 0 : 0.28 + i * 0.06,
-                    duration: reduce ? 0 : 0.5,
-                    ease: EASE,
-                  }}
-                >
-                  <Link to={l.to} onClick={() => setOpen(false)} className="group relative inline-block">
-                    <motion.span
-                      whileTap={{ scale: 0.95 }}
-                      className="relative z-10 block font-heading text-4xl font-semibold leading-tight text-white/90 transition-colors duration-300 group-hover:text-white group-active:text-white"
-                    >
-                      {l.label}
-                    </motion.span>
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100 group-active:scale-x-100"
-                      style={{ background: `linear-gradient(90deg, ${BRASS}, transparent)` }}
-                    />
-                  </Link>
-                </motion.div>
+            {/* ── Centered Navigation ── */}
+            <nav className="flex h-full flex-col items-center justify-center gap-6 px-8">
+              {NAV_LINKS.map((l, index) => (
+                <MobileMenuLink 
+                  key={l.to} 
+                  to={l.to} 
+                  label={l.label} 
+                  onClick={() => setOpen(false)}
+                  index={index}
+                  total={NAV_LINKS.length}
+                />
               ))}
 
+              {/* ── Small line before CTA ── */}
+              <div className="w-8 h-px bg-full-moon/10" />
+
+              {/* ── Mobile CTA: Shows "Contact Us" ── */}
               <motion.div
                 initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  delay: reduce ? 0 : 0.28 + NAV_LINKS.length * 0.06,
+                  delay: reduce ? 0 : 0.2 + NAV_LINKS.length * 0.07 + 0.1,
                   duration: reduce ? 0 : 0.5,
                   ease: EASE,
                 }}
-                className="mt-4"
+                className="flex flex-col items-center"
               >
-                <BeginCta onClick={() => setOpen(false)} isLight={false} />
+                <Link
+                  to={NAV_CTA?.to ?? "/contact"}
+                  onClick={() => setOpen(false)}
+                  className="group relative inline-block"
+                >
+                  <span className="relative z-10 block font-heading text-5xl font-bold leading-[1.05] tracking-tight text-full-moon transition-colors duration-300 group-hover:text-white md:text-7xl">
+                    Contact Us
+                    <span className="inline-block transition-all duration-300 group-hover:translate-x-1">
+                      &nbsp;&rarr;
+                    </span>
+                  </span>
+                </Link>
               </motion.div>
             </nav>
 
+            {/* ── Footer - centered ── */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: reduce ? 0 : 0.5, duration: 0.4 }}
-              className="absolute bottom-8 left-8 flex flex-col gap-1 font-body text-[11px] uppercase tracking-[0.25em] text-ash"
+              transition={{ delay: reduce ? 0 : 0.6, duration: 0.4 }}
+              className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 font-body text-[11px] uppercase tracking-[0.25em] text-ash/60"
             >
-              <span>+91 807799 0834</span>
+              <span>+91 88558 25851</span>
               <span>Moon Advisory · Pune, India</span>
             </motion.div>
           </motion.div>

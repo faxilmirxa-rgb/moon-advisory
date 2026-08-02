@@ -1,359 +1,385 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useCallback } from "react";
+import { motion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Section } from "../components/primitives/Section";
 import { Container } from "../components/primitives/Container";
-import { Heading } from "../components/primitives/Heading";
-import { Text } from "../components/primitives/Text";
 import teamImage from "../assets/team.png";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ═══════════ CTA BUTTON ═══════════ */
-function CtaButton({ href, children }) {
+const WARM = "#C8A97E";
+const EASE = [0.22, 1, 0.36, 1];
+
+/* ─── MaskWord ─── */
+function MaskWord({ children, delay = 0, className = "" }) {
   return (
-    <a
-      href={href}
-      className="group relative inline-flex cursor-pointer items-center gap-2.5 rounded-full border-2 border-black dark:border-white px-8 py-4 font-body text-sm font-semibold tracking-[0.04em] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] active:scale-[0.98]"
-    >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-[3px] rounded-full bg-black dark:bg-white opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100"
-      />
-      <span className="relative z-10 text-black dark:text-white transition-colors duration-300 group-hover:text-white dark:group-hover:text-black">
+    <span className="block overflow-hidden pb-[0.12em]">
+      <motion.span
+        initial={{ y: "110%", opacity: 0, filter: "blur(8px)" }}
+        animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+        transition={{ duration: 1, ease: EASE, delay }}
+        className={`block ${className}`}
+      >
         {children}
-      </span>
-      <span className="relative z-10 text-black dark:text-white transition-[color,transform] duration-300 group-hover:translate-x-0.5 group-hover:text-white dark:group-hover:text-black">
-        &rarr;
-      </span>
+      </motion.span>
+    </span>
+  );
+}
+
+/* ─── CTA Button (original) ─── */
+function CtaButton({ href, children, dark = false }) {
+  return (
+    <a href={href} className={`group relative inline-flex cursor-pointer items-center gap-2.5 rounded-full border-2 px-8 py-4 font-body text-sm font-semibold tracking-[0.04em] transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03] active:scale-[0.98] ${dark ? "border-[#C8A97E]" : "border-black"}`}>
+      <span aria-hidden className={`pointer-events-none absolute inset-[3px] rounded-full opacity-0 transition-opacity duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100 ${dark ? "bg-[#C8A97E]" : "bg-black"}`} />
+      <span className={`relative z-10 transition-colors duration-300 group-hover:text-white ${dark ? "text-[#C8A97E]" : "text-black"}`}>{children}</span>
+      <span className={`relative z-10 transition-[color,transform] duration-300 group-hover:translate-x-0.5 group-hover:text-white ${dark ? "text-[#C8A97E]" : "text-black"}`}>&rarr;</span>
     </a>
   );
 }
 
-/* ═══════════ 3D BEVEL CARD WITH STEEL SHINE ═══════════ */
-function BevelCard({ children, className = "" }) {
-  const cardRef = useRef(null);
-  const shineRef = useRef(null);
-
-  const handleMove = (e) => {
-    if (!cardRef.current || !shineRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    shineRef.current.style.opacity = "1";
-    shineRef.current.style.background = `radial-gradient(
-      400px circle at ${x}px ${y}px,
-      rgba(255,255,255,0.4) 0%,
-      rgba(255,255,255,0.1) 30%,
-      transparent 60%
-    )`;
-  };
-
-  const handleLeave = () => {
-    if (shineRef.current) shineRef.current.style.opacity = "0";
-  };
-
-  return (
-    <div
-      ref={cardRef}
-      className={`relative overflow-hidden ${className}`}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      style={{
-        borderRadius: "16px",
-        background: "linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))",
-        boxShadow: [
-          "0 20px 60px rgba(0,0,0,0.2)",
-          "inset 0 1px 0 rgba(255,255,255,0.15)",
-          "inset 0 -2px 0 rgba(0,0,0,0.2)",
-          "0 0 0 1px rgba(255,255,255,0.05)",
-        ].join(", "),
-        transform: "perspective(1000px) rotateX(2deg) rotateY(1deg)",
-        transition: "transform 0.3s ease",
-      }}
-      onMouseEnter={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        e.currentTarget.style.transform = `perspective(1000px) rotateX(${y * -3}deg) rotateY(${x * 3}deg)`;
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.transform = "perspective(1000px) rotateX(2deg) rotateY(1deg)";
-      }}
-    >
-      {/* Steel shine */}
-      <div
-        ref={shineRef}
-        className="pointer-events-none absolute -inset-[2px] z-30"
-        style={{
-          borderRadius: "16px",
-          opacity: 0,
-          transition: "opacity 0.4s ease",
-          mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-          WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
-          maskComposite: "exclude",
-          WebkitMaskComposite: "xor",
-          padding: "2px",
-        }}
-      />
-      
-      {/* Inner glow */}
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/5 via-transparent to-transparent" />
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-tl from-transparent via-transparent to-black/5" />
-      
-      {children}
-    </div>
-  );
-}
-
-/* ═══════════ VALUE CARD - Matching other sections ═══════════ */
-function ValueCard({ icon, title, description, delay = 0 }) {
+/* ─── Scroll reveal ─── */
+function Reveal({ children, className = "", delay = 0 }) {
   const ref = useRef(null);
-
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(ref.current,
-        { opacity: 0, y: 30 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: "power3.out",
-          delay: delay,
-          scrollTrigger: {
-            trigger: ref.current,
-            start: "top 85%",
-            once: true,
-          },
-        }
+      gsap.fromTo(el,
+        { opacity: 0, y: 50 },
+        { opacity: 1, y: 0, duration: 1.1, ease: "power3.out", delay,
+          scrollTrigger: { trigger: el, start: "top 90%", once: true } },
       );
-    }, ref);
-
+    }, el);
     return () => ctx.revert();
   }, [delay]);
+  return <div ref={ref} className={className} style={{ opacity: 0 }}>{children}</div>;
+}
+
+/* ─── Belief Card — premium with golden accent ─── */
+function BeliefCard({ number, title, description, delay = 0 }) {
+  const ref = useRef(null);
+
+  const enter = useCallback(() => {
+    const c = ref.current; if (!c) return;
+    c.style.transform = "translateY(-8px)";
+    c.style.boxShadow = "0 24px 64px rgba(200,169,126,0.12), 0 8px 24px rgba(0,0,0,0.08)";
+  }, []);
+  const leave = useCallback(() => {
+    const c = ref.current; if (!c) return;
+    c.style.transform = "translateY(0)";
+    c.style.boxShadow = "0 4px 24px rgba(0,0,0,0.05)";
+  }, []);
 
   return (
-    <div ref={ref} className="group relative p-6 md:p-8 border border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 transition-all duration-500 bg-white/50 dark:bg-black/50">
-      <div className="absolute inset-0 bg-black/5 dark:bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      <div className="relative">
-        <div className="text-2xl mb-4">{icon}</div>
-        <h3 className="font-heading text-lg font-medium text-black dark:text-white mb-2">
-          {title}
-        </h3>
-        <Text muted className="text-sm leading-relaxed">
-          {description}
-        </Text>
+    <Reveal delay={delay}>
+      <div
+        ref={ref}
+        className="relative rounded-2xl bg-white h-full overflow-hidden"
+        style={{
+          boxShadow: "0 4px 24px rgba(0,0,0,0.05)",
+          transition: "transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s cubic-bezier(.22,1,.36,1)",
+        }}
+        onMouseEnter={enter}
+        onMouseLeave={leave}
+      >
+        {/* Top golden accent bar */}
+        <div className="h-1" style={{ background: `linear-gradient(to right, ${WARM}, rgba(200,169,126,0.3))` }} />
+
+        <div className="p-8 md:p-10">
+          {/* Large watermark number */}
+          <span
+            className="font-heading text-[5rem] md:text-[6rem] font-bold leading-none block mb-2"
+            style={{ color: "rgba(200,169,126,0.08)" }}
+          >
+            {number}
+          </span>
+
+          <h3 className="font-heading text-xl md:text-2xl font-bold tracking-tight mb-4 -mt-8 relative" style={{ color: "rgba(0,0,0,0.88)" }}>
+            {title}
+          </h3>
+
+          {/* Golden dot separator */}
+          <div className="flex items-center gap-2 mb-4">
+            <span className="h-1 w-1 rounded-full" style={{ backgroundColor: WARM }} />
+            <span className="h-px w-8" style={{ backgroundColor: WARM, opacity: 0.3 }} />
+          </div>
+
+          <p className="font-body text-[0.9375rem] leading-[1.75]" style={{ color: "rgba(0,0,0,0.45)" }}>
+            {description}
+          </p>
+        </div>
       </div>
-    </div>
+    </Reveal>
   );
 }
 
-/* ═══════════════════════ MAIN ABOUT PAGE ═══════════════════════ */
-export default function About() {
-  const root = useRef(null);
-  const heroRef = useRef(null);
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const onMove = (e) =>
-      setMouse({
-        x: (e.clientX / window.innerWidth - 0.5) * 20,
-        y: (e.clientY / window.innerHeight - 0.5) * 20,
-      });
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, []);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: "top 85%",
-          once: true,
-        },
-      });
-
-      tl.fromTo("[data-hero-label]",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0
-      );
-
-      tl.fromTo("[data-hero-title]",
-        { opacity: 0, y: 50, filter: "blur(10px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.2, ease: "power3.out" }, 0.2
-      );
-
-      tl.fromTo("[data-hero-body]",
-        { opacity: 0, y: 30 },
-        { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }, 0.5
-      );
-
-      tl.fromTo("[data-hero-cta]",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, 0.8
-      );
-    }, root);
-
-    return () => ctx.revert();
-  }, []);
+/* ─── Approach Row ─── */
+function ApproachRow({ number, title, description, delay = 0 }) {
+  const ref = useRef(null);
+  const enter = useCallback(() => { if (ref.current) ref.current.style.borderBottomColor = "rgba(200,169,126,0.3)"; }, []);
+  const leave = useCallback(() => { if (ref.current) ref.current.style.borderBottomColor = "rgba(255,255,255,0.06)"; }, []);
 
   return (
-    <div ref={root} className="bg-white dark:bg-black min-h-screen text-black dark:text-white overflow-hidden">
-      
-      {/* ═══ HERO SECTION ═══ */}
-      <Section
-        ref={heroRef}
-        tone="light"
-        className="relative py-24 md:py-32 lg:py-40 overflow-hidden"
+    <Reveal delay={delay}>
+      <div
+        ref={ref}
+        className="flex gap-6 md:gap-10 py-8 md:py-10 items-start"
+        style={{ borderBottom: "1px solid rgba(255,255,255,0.06)", transition: "border-color .5s" }}
+        onMouseEnter={enter} onMouseLeave={leave}
       >
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[80vh] w-[80vh] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[160px]"
-          style={{
-            background: `radial-gradient(circle, rgba(0,0,0,0.04), transparent 70%)`,
-            transform: `translate(calc(-50% + ${mouse.x}px), calc(-50% + ${mouse.y}px))`,
-          }}
-        />
+        <span className="font-heading text-4xl md:text-5xl font-bold shrink-0 w-16 md:w-20" style={{ color: "rgba(200,169,126,0.2)" }}>{number}</span>
+        <div>
+          <h3 className="font-heading text-xl md:text-2xl font-bold tracking-tight mb-3" style={{ color: "rgba(255,255,255,0.9)" }}>{title}</h3>
+          <p className="font-body text-lg leading-relaxed" style={{ color: "rgba(255,255,255,0.35)" }}>{description}</p>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
 
+/* ═══════════════════════════════════════════
+   About Page
+   ═══════════════════════════════════════════ */
+export default function About() {
+  return (
+    <div className="overflow-hidden">
+
+      {/* ══════════════════════════════════════════
+          HERO — text only, centered
+         ══════════════════════════════════════════ */}
+      <section
+        className="relative overflow-hidden flex items-center"
+        style={{ backgroundColor: "#0F0F0E", paddingTop: "clamp(7rem, 12vw, 10rem)", paddingBottom: "clamp(2rem, 4vw, 3rem)" }}
+      >
+        {/* Orbit illustration */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+          <svg width="700" height="700" viewBox="0 0 700 700" fill="none" className="opacity-[0.04] w-[80vw] max-w-[700px] h-auto">
+            <circle cx="350" cy="350" r="320" stroke="white" strokeWidth="0.5" />
+            <circle cx="350" cy="350" r="230" stroke="white" strokeWidth="0.5" strokeDasharray="4 8" />
+            <circle cx="350" cy="350" r="140" stroke="white" strokeWidth="0.5" />
+            <circle cx="350" cy="350" r="50" stroke="white" strokeWidth="0.5" strokeDasharray="2 6" />
+            <line x1="350" y1="30" x2="350" y2="670" stroke="white" strokeWidth="0.3" />
+            <line x1="30" y1="350" x2="670" y2="350" stroke="white" strokeWidth="0.3" />
+            <circle cx="350" cy="30" r="3" fill={WARM} opacity="0.5" />
+            <circle cx="670" cy="350" r="2.5" fill={WARM} opacity="0.4" />
+            <circle cx="200" cy="580" r="2" fill={WARM} opacity="0.3" />
+          </svg>
+        </div>
+
+        <Container className="relative z-10">
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <div className="mb-6 flex items-center gap-4 md:mb-7">
+              <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 0.2 }} className="hidden h-px w-10 origin-right sm:block" style={{ backgroundColor: "rgba(255,255,255,0.15)" }} />
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="font-body text-xs uppercase tracking-[0.3em]" style={{ color: "rgba(255,255,255,0.35)" }}>About Moon Advisory</motion.p>
+              <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 0.2 }} className="hidden h-px w-10 origin-left sm:block" style={{ backgroundColor: "rgba(255,255,255,0.15)" }} />
+            </div>
+
+            <h1 className="font-heading text-4xl md:text-6xl font-bold leading-[1.0] tracking-tight">
+              <MaskWord delay={0.35} className="text-white">
+                We see what <span style={{ color: WARM }}>others miss.</span>
+              </MaskWord>
+            </h1>
+
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 0.8 }} className="font-body text-lg mt-6 leading-relaxed max-w-xl" style={{ color: "rgba(255,255,255,0.35)" }}>
+              The value hidden in your next project isn't lost. It's waiting to be engineered.
+            </motion.p>
+
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE, delay: 1.0 }} className="mt-6 md:mt-8">
+              <CtaButton href="/contact" dark>Work With Us</CtaButton>
+            </motion.div>
+          </div>
+        </Container>
+      </section>
+
+      {/* ══════════════════════════════════════════
+          TEAM IMAGE — all 5 members visible
+         ══════════════════════════════════════════ */}
+      <section style={{ backgroundColor: "#0F0F0E" }}>
+        <Reveal>
+          <div className="relative mx-auto overflow-hidden" style={{ maxWidth: "1200px" }}>
+            {/* Image at natural aspect — no cropping */}
+            <img
+              src={teamImage}
+              alt="The Moon Advisory Team"
+              className="w-full block relative z-0"
+              style={{
+                height: "auto",
+                filter: "grayscale(1) brightness(0.85) contrast(1.15)",
+                mixBlendMode: "lighten",
+              }}
+            />
+
+            {/* Side + top + bottom blend */}
+            <div className="pointer-events-none absolute inset-0 z-10" style={{ background: "linear-gradient(to right, #0F0F0E 0%, transparent 6%, transparent 94%, #0F0F0E 100%)" }} />
+            <div className="pointer-events-none absolute inset-0 z-10" style={{ background: "linear-gradient(to bottom, #0F0F0E 0%, transparent 25%, transparent 85%, #0F0F0E 100%)" }} />
+          </div>
+        </Reveal>
+      </section>
+
+      {/* ══════════════════════════════════════════
+          OUR STORY (light)
+         ══════════════════════════════════════════ */}
+      <section style={{ backgroundColor: "#F6F5F2", paddingTop: "clamp(5rem, 10vw, 8rem)", paddingBottom: "clamp(5rem, 10vw, 8rem)" }}>
         <Container>
+          <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+            <div className="lg:col-span-4">
+              <Reveal>
+                <div className="lg:sticky lg:top-32">
+                  <p className="font-body text-xs uppercase tracking-[0.3em] mb-4" style={{ color: WARM }}>Our Story</p>
+                  <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(0,0,0,0.88)" }}>Why Moon</h2>
+                  <p className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(0,0,0,0.3)" }}>exists.</p>
+                  <div className="mt-6 h-px w-12" style={{ backgroundColor: WARM, opacity: 0.4 }} />
+                </div>
+              </Reveal>
+            </div>
+
+            <div className="lg:col-span-8">
+              <Reveal delay={0.1}>
+                <p className="font-body text-lg leading-relaxed mb-6" style={{ color: "rgba(0,0,0,0.55)" }}>
+                  We didn't start Moon Advisory to build another consultancy. We started it after observing the same systemic pattern repeat across the industry: strong architecture, aggressive marketing, and yet, underwhelming financial outcomes.
+                </p>
+              </Reveal>
+              <Reveal delay={0.15}>
+                <p className="font-body text-lg leading-relaxed mb-6" style={{ color: "rgba(0,0,0,0.55)" }}>
+                  The problem was never a lack of effort. It was structural fragmentation. Architects design for compliance, marketing agencies deploy subjective campaigns, and sales teams are left to defend velocity through heavy discounting. Decisions worth crores were being taken on instinct rather than data.
+                </p>
+              </Reveal>
+              <Reveal delay={0.2}>
+                <div className="rounded-xl p-6 mt-2" style={{ background: "rgba(200,169,126,0.06)", borderLeft: `3px solid ${WARM}` }}>
+                  <p className="font-body text-lg leading-relaxed font-medium italic" style={{ color: "rgba(0,0,0,0.7)" }}>
+                    "In real estate, value is not created at launch. It is either engineered during the planning phase — or lost forever."
+                  </p>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* ══════════════════════════════════════════
+          MISSION
+         ══════════════════════════════════════════ */}
+      <section className="relative overflow-hidden" style={{ backgroundColor: "#0F0F0E", paddingTop: "clamp(6rem, 14vw, 12rem)", paddingBottom: "clamp(6rem, 14vw, 12rem)" }}>
+        {/* Illustration */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+          <svg width="600" height="600" viewBox="0 0 600 600" fill="none" className="opacity-[0.03] w-[70vw] max-w-[600px] h-auto">
+            <circle cx="300" cy="300" r="280" stroke="white" strokeWidth="0.5" strokeDasharray="6 10" />
+            <circle cx="300" cy="300" r="200" stroke="white" strokeWidth="0.5" />
+            <circle cx="300" cy="300" r="120" stroke="white" strokeWidth="0.5" strokeDasharray="3 7" />
+            <line x1="300" y1="20" x2="300" y2="580" stroke="white" strokeWidth="0.3" />
+            <line x1="20" y1="300" x2="580" y2="300" stroke="white" strokeWidth="0.3" />
+          </svg>
+        </div>
+
+        <Container className="relative z-10">
           <div className="max-w-4xl mx-auto text-center">
-            {/* Line - Label - Line */}
-            <div data-hero-label className="flex items-center justify-center gap-6 mb-8">
-              <div className="h-px flex-1 max-w-20 bg-black/30 dark:bg-white/30" />
-              <p className="font-body text-xs uppercase tracking-[0.3em] text-black/50 dark:text-white/50 whitespace-nowrap">
-                THE STORY BEHIND MOON
+            <Reveal><p className="font-body text-xs uppercase tracking-[0.3em] mb-8" style={{ color: WARM }}>Our Mission</p></Reveal>
+            <Reveal delay={0.1}>
+              <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(255,255,255,0.92)" }}>
+                We bring architecture, finance, and perception into{" "}
+                <span style={{ color: WARM }}>one unified system.</span>
+              </h2>
+            </Reveal>
+            <Reveal delay={0.2}>
+              <p className="font-body text-lg mt-10 leading-relaxed max-w-2xl mx-auto" style={{ color: "rgba(255,255,255,0.35)" }}>
+                We operate as a Unified Intelligence Unit for real estate developers. Our core directive is to quantify subjective aesthetics into a defensible, mathematical yield engine.
               </p>
-              <div className="h-px flex-1 max-w-20 bg-black/30 dark:bg-white/30" />
-            </div>
-
-            <div data-hero-title>
-              <Heading level={1} className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight leading-[1.05]">
-                We didn't start Moon
-                <br />
-                to build another
-                <br />
-                <span className="text-black/60 dark:text-white/60">consultancy.</span>
-              </Heading>
-            </div>
-
-            <div data-hero-body className="mt-6 max-w-2xl mx-auto">
-              <Text className="text-lg md:text-xl leading-relaxed">
-                We started it after seeing the same pattern repeat across projects.
-                Strong architecture, aggressive marketing, and yet, underwhelming
-                financial outcomes.
-              </Text>
-            </div>
-
-            <div data-hero-cta className="mt-10">
-              <CtaButton href="/contact">Work With Us</CtaButton>
-            </div>
+            </Reveal>
           </div>
         </Container>
-      </Section>
+      </section>
 
-      {/* ═══ TEAM IMAGE WITH 3D BEVEL ═══ */}
-      <Section tone="light" className="relative py-0">
+      {/* ══════════════════════════════════════════
+          WHAT WE BELIEVE — premium cards
+         ══════════════════════════════════════════ */}
+      <section style={{ backgroundColor: "#F6F5F2", paddingTop: "clamp(5rem, 10vw, 8rem)", paddingBottom: "clamp(5rem, 10vw, 8rem)" }}>
         <Container>
-          <div className="max-w-5xl mx-auto">
-            <BevelCard className="w-full">
-              <div className="relative overflow-hidden" style={{ borderRadius: "14px" }}>
-                <img
-                  src={teamImage}
-                  alt="Moon Team"
-                  className="w-full h-auto object-cover"
-                  style={{ display: "block" }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+          <Reveal>
+            <div className="max-w-3xl mx-auto text-center mb-14 md:mb-16">
+              <p className="font-body text-xs uppercase tracking-[0.3em] mb-6" style={{ color: WARM }}>What We Believe</p>
+              <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(0,0,0,0.88)" }}>
+                Three convictions.
+                <br className="hidden sm:block" />
+                <span style={{ color: "rgba(0,0,0,0.3)" }}>Zero compromises.</span>
+              </h2>
+            </div>
+          </Reveal>
+
+          <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+            <BeliefCard
+              number="01"
+              title="Value Is Engineered Early"
+              description="The decisions made before construction begins determine the financial ceiling of the entire project. Miss this window and no amount of marketing will recover it."
+              delay={0}
+            />
+            <BeliefCard
+              number="02"
+              title="The Glossy Disconnect Is Fatal"
+              description="A strong corporate brand without a distinctive physical product is a promise the building itself breaks. The gap between brochure and experience kills premiums."
+              delay={0.12}
+            />
+            <BeliefCard
+              number="03"
+              title="Proof Over Promises"
+              description="Every design choice must have a measurable financial outcome. We don't trade in opinions — we engineer evidence. If it can't be quantified, it can't be defended."
+              delay={0.24}
+            />
+          </div>
+        </Container>
+      </section>
+
+      {/* ══════════════════════════════════════════
+          OUR APPROACH
+         ══════════════════════════════════════════ */}
+      <section style={{ backgroundColor: "#0F0F0E", paddingTop: "clamp(5rem, 10vw, 8rem)", paddingBottom: "clamp(5rem, 10vw, 8rem)" }}>
+        <Container>
+          <div className="max-w-4xl mx-auto">
+            <Reveal>
+              <div className="mb-12 md:mb-16">
+                <p className="font-body text-xs uppercase tracking-[0.3em] mb-6" style={{ color: WARM }}>Our Approach</p>
+                <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(255,255,255,0.92)" }}>
+                  How we<span style={{ color: "rgba(255,255,255,0.3)" }}> operate.</span>
+                </h2>
+                <p className="font-body text-lg mt-6 leading-relaxed max-w-2xl" style={{ color: "rgba(255,255,255,0.35)" }}>
+                  We do not replace your architects or your sales teams. We act as your Product and Positioning Auditors — finding the value leak before it compounds.
+                </p>
               </div>
-            </BevelCard>
-          </div>
-        </Container>
-      </Section>
+            </Reveal>
 
-      {/* ═══ THE STORY ═══ */}
-      <Section tone="light" className="relative py-16 md:py-20">
-        <Container>
-          <div className="max-w-3xl mx-auto">
-            <Text className="text-base md:text-lg leading-relaxed text-black/80 dark:text-white/80 space-y-4">
-              <p>
-                We didn't start Moon to build another consultancy. We started it after seeing the same pattern 
-                repeat across projects. Strong architecture, aggressive marketing, and yet, underwhelming 
-                financial outcomes. The problem was never effort. It was fragmentation.
-              </p>
-              <p>
-                Design was never priced. Positioning was never backed by product. And decisions worth crores 
-                were taken on instinct. We built Moon to solve that gap. To bring architecture, finance, and 
-                perception into one unified system, where every design choice has a measurable financial outcome.
-              </p>
-              <p className="text-black/60 dark:text-white/60 font-medium">
-                Because in real estate, value is not created at launch. It is either engineered early or lost forever.
-              </p>
-            </Text>
-          </div>
-        </Container>
-      </Section>
-
-      {/* ═══ THREE PILLARS ═══ */}
-      <Section tone="light" className="relative py-16 md:py-20 border-t border-black/10 dark:border-white/10">
-        <Container>
-          <div className="max-w-2xl mx-auto text-center mb-12">
-            <p className="font-body text-xs uppercase tracking-[0.4em] text-black/50 dark:text-white/50">
-              What We Stand For
-            </p>
-            <Heading level={2} className="text-3xl md:text-4xl font-bold tracking-tight mt-3">
-              One Unified System.
-              <br />
-              <span className="text-black/60 dark:text-white/60">Three Pillars.</span>
-            </Heading>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ValueCard
-              icon="◇"
-              title="Architecture"
-              description="Design that performs. Every square foot optimized for maximum value creation."
-              delay={0.1}
-            />
-            <ValueCard
-              icon="◈"
-              title="Finance"
-              description="Data-driven decisions that turn creative choices into measurable outcomes."
-              delay={0.2}
-            />
-            <ValueCard
-              icon="◆"
-              title="Perception"
-              description="Positioning backed by product. Engineering how the market sees your project."
-              delay={0.3}
-            />
-          </div>
-        </Container>
-      </Section>
-
-      {/* ═══ FINAL CTA ═══ */}
-      <Section tone="light" className="relative py-16 md:py-20 border-t border-black/10 dark:border-white/10">
-        <Container>
-          <div className="max-w-3xl mx-auto text-center">
-            <div className="w-12 h-px bg-black/40 dark:bg-white/40 mx-auto mb-6" />
-            
-            <Heading level={2} className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
-              Let's bring architecture,
-              <br />
-              finance, and perception
-              <br />
-              <span className="text-black/60 dark:text-white/60">into one room.</span>
-            </Heading>
-            
-            <Text className="mt-4 text-lg leading-relaxed text-black/70 dark:text-white/70">
-              Before you break ground, let's find the value hiding in your next project.
-            </Text>
-            
-            <div className="mt-10">
-              <CtaButton href="/contact">Start the Conversation</CtaButton>
+            <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+              <ApproachRow number="01" title="Audit" description="Identify value leaks in design, pricing, and positioning before they compound into irreversible losses." delay={0} />
+              <ApproachRow number="02" title="Quantify" description="Turn subjective design decisions into defensible financial metrics that boardrooms can act on." delay={0.08} />
+              <ApproachRow number="03" title="Engineer" description="Redesign the product strategy to maximize per-square-foot yield without inflating construction costs." delay={0.16} />
+              <ApproachRow number="04" title="Position" description="Align the market narrative with the physical proof the building delivers — no gap, no discount." delay={0.24} />
             </div>
           </div>
         </Container>
-      </Section>
+      </section>
+
+      {/* ══════════════════════════════════════════
+          CLOSING CTA
+         ══════════════════════════════════════════ */}
+      <section className="relative overflow-hidden" style={{ backgroundColor: "#0F0F0E", paddingTop: "clamp(5rem, 10vw, 7rem)", paddingBottom: "clamp(5rem, 10vw, 7rem)" }}>
+        <div className="absolute top-0 left-0 right-0 h-px" style={{ background: `linear-gradient(to right, transparent 20%, rgba(200,169,126,0.15) 50%, transparent 80%)` }} />
+
+        <Container className="relative z-10">
+          <div className="mx-auto max-w-3xl text-center">
+            <Reveal><p className="font-body text-xs uppercase tracking-[0.3em] mb-8" style={{ color: WARM }}>Ready?</p></Reveal>
+            <Reveal delay={0.1}>
+              <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(255,255,255,0.92)" }}>
+                Let's find the value<br className="hidden sm:block" />
+                <span style={{ color: WARM }}>hiding in plain sight.</span>
+              </h2>
+            </Reveal>
+            <Reveal delay={0.2}>
+              <p className="font-body text-lg mt-8 leading-relaxed max-w-lg mx-auto" style={{ color: "rgba(255,255,255,0.3)" }}>
+                Before you break ground, let's make sure every square foot is working for your bottom line.
+              </p>
+            </Reveal>
+            <Reveal delay={0.3}><div className="mt-9"><CtaButton href="/contact" dark>Start the Conversation</CtaButton></div></Reveal>
+          </div>
+        </Container>
+      </section>
     </div>
   );
 }

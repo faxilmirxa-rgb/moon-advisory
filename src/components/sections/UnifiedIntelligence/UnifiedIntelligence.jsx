@@ -150,10 +150,7 @@ function SystemBackground() {
   );
 }
 
-/* ═══════════ BORDER SHINE (adaptive to light/dark card state) ═══════════
-   Smoothed with a lerp loop instead of snapping straight to the cursor —
-   the glow now trails a little behind the pointer, which reads as slower
-   and calmer rather than twitchy. */
+/* ═══════════ BORDER SHINE (adaptive to light/dark card state) ═══════════ */
 function BorderShine({ isOpen }) {
   const glowRef = useRef(null);
   const wrapperRef = useRef(null);
@@ -164,7 +161,6 @@ function BorderShine({ isOpen }) {
     const parent = wrapperRef.current?.parentElement;
     if (!parent || !glowRef.current) return;
 
-    // Lower factor = more lag = smoother, slower-feeling motion.
     st.cx += (st.tx - st.cx) * 0.14;
     st.cy += (st.ty - st.cy) * 0.14;
 
@@ -186,8 +182,6 @@ function BorderShine({ isOpen }) {
     st.tx = e.clientX - rect.left;
     st.ty = e.clientY - rect.top;
     if (!st.active) {
-      // First contact: snap the current position near the entry point so
-      // the glow doesn't sweep in from a stale (0,0) corner.
       st.cx = st.tx;
       st.cy = st.ty;
     }
@@ -291,14 +285,6 @@ export function UnifiedIntelligence() {
     };
   }, []);
 
-  // Hover-intent delay: without this, a mouse simply passing over the row
-  // on its way somewhere else (or a fast scroll under a fixed cursor —
-  // see the Hero scroll guard) toggles cards open/closed instantly, and
-  // each toggle changes this section's height, which visibly jolts
-  // everything on the page below it. Waiting for the cursor to actually
-  // settle for a beat before committing to open/close removes almost all
-  // of that "flutter" while still feeling responsive to an intentional
-  // hover.
   const hoverIntentRef = useRef(null);
   const HOVER_INTENT_MS = 110;
 
@@ -324,9 +310,6 @@ export function UnifiedIntelligence() {
 
   useEffect(() => () => clearTimeout(hoverIntentRef.current), []);
 
-  /* Subtle 3D tilt on hover for closed cards — lerped rather than snapped
-     directly to the cursor, and toned down in intensity, so it reads as
-     smooth and gentle instead of fast and twitchy. */
   const tiltState = useRef({});
 
   const tiltFrame = (id) => {
@@ -365,9 +348,6 @@ export function UnifiedIntelligence() {
     st.ty = py;
     st.active = true;
     if (!wasActive) {
-      // Starting fresh: strip any lingering transform-transition that
-      // resetTilt() left behind so the rAF loop drives transform with no
-      // CSS transition fighting it.
       el.style.transition = "border-color 0.6s ease, background-color 0.6s ease, box-shadow 0.5s ease";
     }
     if (!st.raf) st.raf = requestAnimationFrame(() => tiltFrame(id));
@@ -409,7 +389,6 @@ export function UnifiedIntelligence() {
         <SystemBackground />
       </div>
 
-      {/* soft top/bottom fade to keep sketch from hard-cutting */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-24"
         style={{ background: "linear-gradient(to bottom, var(--color-craterlight, #F5F2EC), transparent)" }} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24"
@@ -431,10 +410,10 @@ export function UnifiedIntelligence() {
           </p>
         </div>
 
-        {/* Cards with connecting rail */}
+        {/* Cards with connecting rail - centered alignment */}
         <div data-cards-wrap className="mt-16 relative">
-          {/* Vertical rail connecting the three engines into "one system" */}
-          <div className="absolute left-[27px] top-3 bottom-3 w-px hidden md:block" style={{ background: "rgba(10,10,10,0.08)" }}>
+          {/* Vertical rail connecting the three engines - centered between number and title */}
+          <div className="absolute left-[calc(20px+24px)] top-3 bottom-3 w-px hidden md:block" style={{ background: "rgba(10,10,10,0.08)" }}>
             <div
               data-rail-line
               className="absolute inset-0 origin-top"
@@ -448,21 +427,13 @@ export function UnifiedIntelligence() {
             />
           </div>
 
-          <div className="flex flex-col gap-3 md:pl-16">
+          <div className="flex flex-col gap-3 md:pl-[80px]">
             {ENGINES.map((e, index) => {
               const isOpen = active === e.id;
               const isFirst = index === 0;
               const isHovered = hoveredCard === e.id;
 
               return (
-                // The outer motion.div carries `layout`: when this card's
-                // height changes (accordion open/close), Framer measures the
-                // before/after position of every sibling with `layout` and
-                // animates the difference (FLIP), so the row glides into its
-                // new spot instead of the browser silently reflowing it in
-                // one frame — that instant reflow is what read as "flutter."
-                // The inner [data-engine-card] div stays the GSAP entrance
-                // target so the one-time scroll-in animation isn't affected.
                 <motion.div
                   key={e.id}
                   layout
@@ -470,9 +441,9 @@ export function UnifiedIntelligence() {
                   className="relative"
                 >
                 <div data-engine-card className="relative">
-                  {/* Rail node (desktop) */}
+                  {/* Rail node - centered on the rail line */}
                   <div
-                    className="absolute -left-16 top-6 z-20 hidden md:grid h-8 w-8 place-items-center rounded-full transition-all duration-500"
+                    className="absolute -left-[52px] top-6 z-20 hidden md:grid h-8 w-8 place-items-center rounded-full transition-all duration-500"
                     style={{
                       border: `1.5px solid ${isOpen ? GOLD : "rgba(10,10,10,0.15)"}`,
                       background: isOpen ? "#0a0a0a" : "var(--color-craterlight, #F5F2EC)",
@@ -496,12 +467,6 @@ export function UnifiedIntelligence() {
                     `}
                     style={{
                       transformStyle: "preserve-3d",
-                      // Transform is intentionally left out here: it's driven
-                      // frame-by-frame by the rAF tilt loop, and a CSS
-                      // transition on the same property would fight that,
-                      // producing a laggy double-smoothed feel. resetTilt()
-                      // adds a transform transition back in temporarily just
-                      // for the "settle back to neutral" moment on mouse-leave.
                       transition: "border-color 0.6s ease, background-color 0.6s ease, box-shadow 0.5s ease",
                       boxShadow: isOpen
                         ? `0 1px 0 0 rgba(255,255,255,0.05), 0 20px 60px -20px rgba(0,0,0,0.5), 0 0 40px -15px rgba(${GOLD_RGB},0.25)`

@@ -93,6 +93,12 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
+const MailIcon = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+  </svg>
+);
+
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -135,7 +141,7 @@ export function Footer() {
               />
             </Link>
 
-            {/* Social icons - only LinkedIn and WhatsApp */}
+            {/* Social icons - LinkedIn, WhatsApp, and Mail */}
             <div className="flex items-center gap-2 pt-2">
               <SocialIcon
                 href="https://linkedin.com/company/moonadvisory"
@@ -148,6 +154,12 @@ export function Footer() {
                 label="WhatsApp"
               >
                 <WhatsAppIcon />
+              </SocialIcon>
+              <SocialIcon
+                href="mailto:info@moonadvisory.in"
+                label="Email"
+              >
+                <MailIcon />
               </SocialIcon>
             </div>
           </div>
@@ -174,9 +186,6 @@ export function Footer() {
               <li>
                 <FooterLink to="/terms">Terms &amp; Conditions</FooterLink>
               </li>
-              <li>
-                <FooterLink to="/cookies">Cookie Policy</FooterLink>
-              </li>
             </ul>
           </div>
 
@@ -196,7 +205,7 @@ export function Footer() {
               </li>
               <li>
                 <span className="font-body text-sm text-white/40">
-                  Pune, India
+                  Balewadi, Pune
                 </span>
               </li>
             </ul>

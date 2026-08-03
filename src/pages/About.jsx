@@ -300,7 +300,7 @@ export default function About() {
               <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(0,0,0,0.88)" }}>
                 Three convictions.
                 <br className="hidden sm:block" />
-                <span style={{ color: "rgba(0,0,0,0.3)" }}>Zero compromises.</span>
+                <span style={{ color: WARM }}>Zero compromises.</span>
               </h2>
             </div>
           </Reveal>
@@ -328,33 +328,60 @@ export default function About() {
         </Container>
       </section>
 
-      {/* ══════════════════════════════════════════
-          OUR APPROACH
-         ══════════════════════════════════════════ */}
-      <section style={{ backgroundColor: "#0F0F0E", paddingTop: "clamp(5rem, 10vw, 8rem)", paddingBottom: "clamp(5rem, 10vw, 8rem)" }}>
-        <Container>
-          <div className="max-w-4xl mx-auto">
-            <Reveal>
-              <div className="mb-12 md:mb-16">
-                <p className="font-body text-xs uppercase tracking-[0.3em] mb-6" style={{ color: WARM }}>Our Approach</p>
-                <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(255,255,255,0.92)" }}>
-                  How we<span style={{ color: "rgba(255,255,255,0.3)" }}> operate.</span>
-                </h2>
-                <p className="font-body text-lg mt-6 leading-relaxed max-w-2xl" style={{ color: "rgba(255,255,255,0.35)" }}>
-                  We do not replace your architects or your sales teams. We act as your Product and Positioning Auditors — finding the value leak before it compounds.
-                </p>
-              </div>
-            </Reveal>
 
-            <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
-              <ApproachRow number="01" title="Audit" description="Identify value leaks in design, pricing, and positioning before they compound into irreversible losses." delay={0} />
-              <ApproachRow number="02" title="Quantify" description="Turn subjective design decisions into defensible financial metrics that boardrooms can act on." delay={0.08} />
-              <ApproachRow number="03" title="Engineer" description="Redesign the product strategy to maximize per-square-foot yield without inflating construction costs." delay={0.16} />
-              <ApproachRow number="04" title="Position" description="Align the market narrative with the physical proof the building delivers — no gap, no discount." delay={0.24} />
-            </div>
-          </div>
-        </Container>
-      </section>
+      {/* ══════════════════════════════════════════
+    DELIVERY ROADMAP
+   ══════════════════════════════════════════ */}
+<section style={{ backgroundColor: "#0F0F0E", paddingTop: "clamp(5rem, 10vw, 8rem)", paddingBottom: "clamp(5rem, 10vw, 8rem)" }}>
+  <Container>
+    <div className="max-w-4xl mx-auto">
+      <Reveal>
+        <div className="mb-12 md:mb-16">
+          <p className="font-body text-xs uppercase tracking-[0.3em] mb-6" style={{ color: WARM }}>Delivery Roadmap</p>
+          <h2 className="font-heading text-4xl md:text-6xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(255,255,255,0.92)" }}>
+            Our<span style={{ color: WARM }}> framework.</span>
+          </h2>
+          <p className="font-body text-lg mt-6 leading-relaxed max-w-2xl" style={{ color: "rgba(255,255,255,0.35)" }}>
+            A unified system that governs all downstream product & brand actions.
+          </p>
+        </div>
+      </Reveal>
+
+      <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+        <ApproachRow 
+          number="01" 
+          title="NARRATIVE" 
+          description="Creating a overarching strategic thought that governs and directs all downstream product & brand actions." 
+          delay={0} 
+        />
+        <ApproachRow 
+          number="02" 
+          title="PRODUCT" 
+          description="Audits facade, massing, & elevation vectors to ensure the physical building directly validates the sovereign narrative." 
+          delay={0.08} 
+        />
+        <ApproachRow 
+          number="03" 
+          title="INTELLIGENCE" 
+          description="Quantifies visual massing, facade proportions, and aesthetics into quantified data to justify an elevated Average Selling Price (ASP)." 
+          delay={0.16} 
+        />
+        <ApproachRow 
+          number="04" 
+          title="BRANDING" 
+          description="Building high-equity branding grounded strictly in physical product proof and narrative alignment." 
+          delay={0.24} 
+        />
+        <ApproachRow 
+          number="05" 
+          title="IMPACT" 
+          description="Maximizes overall IRR of the project by driving per sqft. pricing and accelerating inventory turnover velocity." 
+          delay={0.32} 
+        />
+      </div>
+    </div>
+  </Container>
+</section>
 
       {/* ══════════════════════════════════════════
           CLOSING CTA

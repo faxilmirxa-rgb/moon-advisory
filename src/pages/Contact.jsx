@@ -10,10 +10,9 @@ const WARM = "#C8A97E";
 const EASE = [0.22, 1, 0.36, 1];
 
 /* ═══ EmailJS Config ═══ */
-const EMAILJS_SERVICE_ID = "service_72z5uwg";
-const EMAILJS_TEMPLATE_ID = "template_eg9eaxa";
-const EMAILJS_AUTOREPLY_TEMPLATE_ID = "template_q3dixap";
-const EMAILJS_PUBLIC_KEY = "geH4YYP2Vie2P34o-";
+const EMAILJS_SERVICE_ID = "service_g5287fh";
+const EMAILJS_TEMPLATE_ID = "template_nbi7yqq";
+const EMAILJS_PUBLIC_KEY = "iMtGvW1TrBVvHaFyU";
 
 /* ═══ Contact Data ═══ */
 const CONTACT = {
@@ -206,23 +205,40 @@ export default function Contact() {
     setLoading(false); setSubmitted(true);
   }, [form]);
 
-  if (submitted) {
-    return (
-      <section className="min-h-screen flex items-center" style={{ backgroundColor: "#0F0F0E" }}>
-        <Container className="max-w-[560px]">
-          <div className="ct-ok flex flex-col items-center text-center py-20">
-            <div className="relative h-20 w-20 rounded-full flex items-center justify-center mb-8" style={{ background: "rgba(200,169,126,0.1)", border: "1.5px solid rgba(200,169,126,0.2)", boxShadow: "0 8px 32px rgba(200,169,126,0.12)" }}>
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={WARM} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-            </div>
-            <Heading level={2} className="font-heading text-4xl md:text-5xl font-bold tracking-tight leading-[1.0]" style={{ color: "rgba(255,255,255,0.92)" }}>We've received your note.</Heading>
-            <Text className="mt-4 font-body text-lg leading-relaxed max-w-sm" style={{ color: "rgba(255,255,255,0.35)" }}>A member of our team will be in touch within 24 hours.</Text>
-            <div className="mt-8 h-px w-12" style={{ backgroundColor: WARM, opacity: 0.35 }} />
+ if (submitted) {
+  return (
+    <section className="min-h-screen flex items-center" style={{ backgroundColor: "#0F0F0E" }}>
+      <Container className="max-w-[560px]">
+        <div className="ct-ok flex flex-col items-center text-center py-20">
+          <div className="relative h-20 w-20 rounded-full flex items-center justify-center mb-8" style={{ 
+            background: "rgba(200,169,126,0.1)", 
+            border: "1.5px solid rgba(200,169,126,0.2)", 
+            boxShadow: "0 8px 32px rgba(200,169,126,0.12)" 
+          }}>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke={WARM} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
           </div>
-        </Container>
-      </section>
-    );
-  }
-
+          
+          <h2 className="font-heading text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]" style={{ color: "#FFFFFF" }}>
+            Thank you for reaching out.
+          </h2>
+          
+          <p className="mt-4 font-body text-lg leading-relaxed max-w-md" style={{ color: "rgba(255,255,255,0.55)" }}>
+            We've received your message and will respond within 24 hours. 
+            A member of our team will be in touch shortly to discuss how we can help.
+          </p>
+          
+          <div className="mt-8 h-px w-12" style={{ backgroundColor: WARM, opacity: 0.3 }} />
+          
+          <a href="/" className="mt-8 font-body text-xs uppercase tracking-[0.3em] transition-colors duration-300" style={{ color: "rgba(255,255,255,0.3)" }}>
+            Return to Home
+          </a>
+        </div>
+      </Container>
+    </section>
+  );
+}
   let idx = 0;
 
   return (

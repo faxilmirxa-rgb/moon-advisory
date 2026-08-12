@@ -74,7 +74,7 @@ export default function PrivacyPolicy() {
     <LegalPageLayout
       eyebrow="Legal"
       title="Privacy Policy"
-      effectiveDate="Effective Date: [Insert Date]"
+      effectiveDate="Effective Date: August 3, 2026"
       intro='Formalis Moon Initiative Private Limited ("we", "our", or "us") is committed to protecting your privacy. This Privacy Policy explains how your personal information is collected, used, and disclosed by Moon Advisory.'
       sections={SECTIONS}
     />

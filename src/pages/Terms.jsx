@@ -58,7 +58,7 @@ export default function Terms() {
     <LegalPageLayout
       eyebrow="Legal"
       title="Terms & Conditions"
-      effectiveDate="Effective Date: [Insert Date]"
+      effectiveDate="Effective Date: August 3, 2026"
       intro="These Terms & Conditions govern your use of the website located at moonadvisory.in. By accessing this website, you accept these terms in full — please do not continue to use the site if you do not accept all of the terms and conditions stated on this page."
       sections={SECTIONS}
     />
